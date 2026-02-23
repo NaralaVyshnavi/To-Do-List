@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <style>
+
+
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    background-color:#fdf6e3;   /* soft cream */
+    margin:20px;
+}
+
+h1{
+    font-family:cursive;
+    margin-bottom:20px;
+}
+
+table{
+    border-collapse:collapse;
+    width:70%;
+    background-color:white;
+}
+
+thead{
+    background-color:#F7DB91;
+    font-family:cursive;
+}
+
+th{
+    padding:10px;
+    font-weight:normal;
+}
+
+td{
+    padding:8px;
+    text-align:center;
+    border-top:1px solid #ccc;
+}
+
+tr:hover{
+    background-color:rgba(0,0,0,0.05);
+}
+
+input[type="text"],
+input[type="search"]{
+    padding:6px 10px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+
+#addbtn{
+    background-color:rgb(122,162,122);
+    border:none;
+    padding:6px 12px;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+#addbtn:hover{
+    background-color:rgb(100,140,100);
+}
+
+.btns{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+}
+
+.btns button{
+    border:1px solid #999;
+    background:white;
+    padding:4px 8px;
+    border-radius:3px;
+    cursor:pointer;
+}
+
+.btns button:hover{
+    background-color:#e0e0e0;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+/* Todo text */
+#todoList td:nth-child(2){
+    text-align:left;
+    padding-left:15px;
+    font-size:15px;
+    letter-spacing:0.3px;
+}
+
+/* Completed task style */
+.completed{
+    text-decoration:line-through;
+    color:#888;
+    font-style:italic;
+}
+
+/* Common button style */
+.btns button{
+    padding:5px 10px;
+    border-radius:4px;
+    border:1px solid #999;
+    background-color:white;
+    cursor:pointer;
+    font-size:13px;
+    transition:0.2s ease;
+}
+
+/* Remove button */
+.btns button:first-child{
+    background-color:#f8d7da;
+    border-color:#f5c2c7;
+}
+
+.btns button:first-child:hover{
+    background-color:#f1b0b7;
+}
+
+/* Edit button */
+.btns button:last-child{
+    background-color:#d1ecf1;
+    border-color:#bee5eb;
+}
+
+.btns button:last-child:hover{
+    background-color:#abdde5;
+}
+
+/* Add button */
+#addbtn{
+    background-color:#7aa27a;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:4px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#addbtn:hover{
+    background-color:#5f8d5f;
+}
+    </style>
+</head>
+<body>
+    <h1>To do List</h1>
+    <table border="1px">
+        <thead id="head">
+            <th>Done?</th>
+            <th>Description</th>
+            <th id="addBox"><input type="text" id="task" placeholder="Add a New Todo" name="task"><button id="addbtn" onclick="sendData()">+</button>
+                    <input type="search" id="search-box" placeholder="Search here.... "></th>
+        </thead>
+        <tbody id="todoList">
+        </tbody>
+    </table>
+    <script>
+
+        let todos=[]
+        //to get todos from database
+        function genTodos(){
+            fetch("http://localhost:3000/todos",{
+                method:"GET",
+            })
+            .then(res=>res.json())
+            .then(data=>{
+                todos=data
+                genUI(todos);
+            }
+            )
+        }
+
+            //to generate UI
+            function genUI(data){
+                document.getElementById("todoList").innerHTML='';
+                data.forEach((todo,id)=>{
+                    var tr=document.createElement("tr");
+                    
+                    var status=document.createElement("input");
+                    status.type="checkbox";
+                    status.checked=todo.status==="Completed";
+
+                    status.addEventListener("change",function(){
+                        updateTodo(todo.id,this.checked);
+                    })
+                    var tdStatus=document.createElement("td");
+                    tdStatus.append(status);
+                    
+
+                    var tdTask=document.createElement("td");
+                    tdTask.innerText=todo.task;
+
+                    if(todo.status=="Completed"){
+                        tdTask.classList.add("completed");
+                    }
+
+                    var tdRemoveEdit=document.createElement("td");
+                    tdRemoveEdit.classList.add("btns");
+
+                    var removebtn=document.createElement("button");
+                    removebtn.innerText="Remove";
+                    tdRemoveEdit.append(removebtn);
+
+                    removebtn.addEventListener("click",function(){
+                        removeTodo(todo.id);
+                    })
+
+                    var edibtn=document.createElement("button");
+                    edibtn.innerText="Edit";
+                    tdRemoveEdit.append(edibtn);
+                    
+                    edibtn.addEventListener("click",function(){
+                        editTodo(todo.id);
+                    })
+
+                    tr.append(tdStatus);
+                    tr.append(tdTask);
+                    tr.append(tdRemoveEdit);
+
+
+                    document.getElementById("todoList").appendChild(tr);
+                })
+            }
+        genTodos();
+
+        //to add new to todo item
+        function sendData(){
+            if(document.getElementById("task").value){
+
+                fetch("http://localhost:3000/todos",{
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({
+                        task:document.getElementById("task").value,
+                        status:"Not Completed"
+                    })
+                })
+                .then(res=>res.json())
+                .then(data=>{
+                    console.log(data);
+                    todos.push(data)
+                    alert("New Todo added");
+                    genUI(todos)
+                })
+            }
+            else{
+                alert(" Please Enter your task...");
+            }
+        }
+
+
+        // To remove completed todo item
+        function removeTodo(id){
+            if(confirm("Are you sure?")){
+                fetch(`http://localhost:3000/todos/${id}`,{
+                    method:"DELETE"
+                })
+                .then(()=>{
+                    todos = todos.filter(todo => todo.id !== id); // ✅ remove locally
+                    genUI(todos); 
+                    alert("Successfully deleted");
+                })
+            }
+        }
+
+
+        //To Update an existing todo item
+        function updateTodo(id,isChecked){
+            var newStatus=isChecked?"Completed":"Not Completed";
+
+                fetch(`http://localhost:3000/todos/${id}`,{
+                    method:"PATCH",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({
+                        status:newStatus
+                    })
+                })
+                .then(()=>{
+                    const todo=todos.find(todo=>todo.id===id);
+                    if(todo){
+                        todo.status=newStatus;
+                    }
+                    alert(" Status Updated Successfully!");
+                    genUI(todos)
+                    
+                })
+            
+        }
+
+        //to search an item in list
+        document.getElementById("search-box").addEventListener("input",function(){
+            var search_txt=document.getElementById("search-box").value.toLowerCase();
+
+            const filteredTodos=todos.filter(todo=>{
+                todo.task.toLowerCase().includes(search_txt)||
+                todo.status.toLowerCase().includes(search_txt)
+            })
+              genUI(filteredTodos);
+        })
+
+
+        //to edit a todo item
+        function editTodo(id){
+            fetch(`http://localhost:3000/todos/${id}`,{
+                method:"GET",
+                headers:{"Content-Type":"application/json"}
+            })
+            .then(res=>res.json())
+            .then(data=>{
+                document.getElementById("task").value=data.task;
+                status=data.status;
+                var addbtn=document.getElementById("addbtn");
+                addbtn.innerText="Update";
+                addbtn.onclick=function(){
+                    fetch(`http://localhost:3000/todos/${id}`,{
+                        method:"PATCH",
+                        headers:{"Content-Type":"application/json"},
+                        body:JSON.stringify({
+                            task: document.getElementById("task").value,
+                            status: data.status
+                        })
+                    })
+                    .then(res=>res.json())
+                    .then(data=>{
+                        const todo=todos.find(todo=>todo.id===id);
+                        if(todo){
+                            todo.task=document.getElementById("task").value;
+                        }
+                        alert("Todo Updated!");
+                        genUI(todos);
+                        addbtn.innerText="+";
+                        addbtn.onclick=sendData;
+                    });
+                }
+            })
+        }
+    </script>
+</body>
+</html>
