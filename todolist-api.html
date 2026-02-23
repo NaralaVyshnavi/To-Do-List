@@ -300,24 +300,28 @@ input[type="search"]{
         document.getElementById("search-box").addEventListener("input",function(){
             var search_txt=document.getElementById("search-box").value.toLowerCase();
 
-            const filteredTodos=todos.filter(todo=>{
-                todo.task.toLowerCase().includes(search_txt)||
-                todo.status.toLowerCase().includes(search_txt)
-            })
+            const filteredTodos = todos.filter(todo => {
+                    return todo.task.toLowerCase().includes(search_txt) ||
+                    todo.status.toLowerCase().includes(search_txt);
+});
               genUI(filteredTodos);
         })
 
 
         //to edit a todo item
         function editTodo(id){
-            fetch(`http://localhost:3000/todos/${id}`,{
-                method:"GET",
-                headers:{"Content-Type":"application/json"}
-            })
-            .then(res=>res.json())
-            .then(data=>{
-                document.getElementById("task").value=data.task;
-                status=data.status;
+
+            const todo=todos.find(todo=>todo.id===id);
+            if(!todo) return;
+            document.getElementById("task").value=data.task;
+            // fetch(`http://localhost:3000/todos/${id}`,{
+            //     method:"GET",
+            //     headers:{"Content-Type":"application/json"}
+            // })
+            // .then(res=>res.json())
+            // .then(data=>{
+            //     document.getElementById("task").value=data.task;
+            //     status=data.status;
                 var addbtn=document.getElementById("addbtn");
                 addbtn.innerText="Update";
                 addbtn.onclick=function(){
@@ -326,23 +330,20 @@ input[type="search"]{
                         headers:{"Content-Type":"application/json"},
                         body:JSON.stringify({
                             task: document.getElementById("task").value,
-                            status: data.status
+                            status: todo.status
                         })
                     })
                     .then(res=>res.json())
                     .then(data=>{
-                        const todo=todos.find(todo=>todo.id===id);
-                        if(todo){
-                            todo.task=document.getElementById("task").value;
-                        }
+                         todo.task=data.task;
                         alert("Todo Updated!");
                         genUI(todos);
                         addbtn.innerText="+";
                         addbtn.onclick=sendData;
                     });
                 }
-            })
-        }
+            }
+            
     </script>
 </body>
 </html>
