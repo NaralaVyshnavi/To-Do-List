@@ -313,7 +313,7 @@ input[type="search"]{
 
             const todo=todos.find(todo=>todo.id===id);
             if(!todo) return;
-            document.getElementById("task").value=data.task;
+            document.getElementById("task").value=todo.task;
             // fetch(`http://localhost:3000/todos/${id}`,{
             //     method:"GET",
             //     headers:{"Content-Type":"application/json"}

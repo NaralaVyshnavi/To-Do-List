@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles/detailsStyles.css">
+</head>
+<body>
+    <div id="postDetailsCard">
+
+    </div>
+    <script>
+        const params=new URLSearchParams(window.location.search);
+        const id=params.get("id");
+
+        function genPostDetailCard(){
+            document.getElementById("postDetailsCard").innerHTML="";
+            fetch(`http://localhost:3000/posts/${id}`)
+            .then(res=>res.json())
+            .then(data=>{
+                console.log(data);
+                    var card=`
+                        <div class="postCard">
+                            <i class="bi bi-arrow-left backIcon role='button'" ></i>
+                            <h3>${data.title}</h3>
+                            <img src="${data.thumbnail}" class="img">
+                            <p class="description">${data.description}</p>
+                            <div class="actions">
+    
+                            <i class="bi bi-heart-fill  likeIcon"></i>
+                            <p data-id="${data.id}" class="likeCounter">${data.likes}</p>
+    
+                            <i class="bi bi-chat commentIcon"></i>
+                            <p  data-id="${data.id}" class="commentsCounter">${data.comments.length}</p>
+    
+                            <i class="bi bi-send sendIcon" ></i>
+                            <p data-id="${data.id}" class="sharesCounter">${data.shares}</p>
+    
+                        </div> 
+                        </div>
+
+                    `;
+                    document.getElementById("postDetailsCard").innerHTML+=card;
+
+
+                     document.querySelectorAll(".backIcon").forEach(i=>{
+                            i.addEventListener("click",function(){
+                                window.location.href='post-create-form.html';
+                            })
+                        })
+                })
+        }
+        genPostDetailCard();
+    </script>
+</body>
+</html>

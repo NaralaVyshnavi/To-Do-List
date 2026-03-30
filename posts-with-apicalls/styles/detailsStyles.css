@@ -1,0 +1,147 @@
+/* Page Background */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+/* Container */
+#postDetailsCard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2em;
+    min-height: 100vh;
+}
+
+/* Card */
+.postCard {
+    background: #fff;
+    width: 100%;
+    max-width: 650px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    padding: 2em;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.postCard:hover {
+    transform: translateY(-6px);
+}
+
+/* Back Button */
+.backIcon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #555;
+    background: #f1f1f1;
+    padding: 8px 10px;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.backIcon:hover {
+    background: #007bff;
+    color: #fff;
+}
+
+/* Title */
+.postCard h3 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #222;
+}
+
+/* Image */
+.postCard img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+/* Description */
+.description {
+    font-size: 1rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+/* Actions Section */
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+/* Icon + Counter Wrapper */
+.actions div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Icons */
+.actions i {
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Like Icon */
+.likeIcon {
+    color: #bbb;
+}
+
+.likeIcon:hover {
+    color: #ff4d6d;
+    transform: scale(1.2);
+}
+
+/* Comment Icon */
+.commentIcon:hover {
+    color: #007bff;
+    transform: scale(1.2);
+}
+
+/* Share Icon */
+.sendIcon:hover {
+    color: #28a745;
+    transform: scale(1.2);
+}
+
+/* Counters */
+.actions p {
+    margin: 0;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .postCard {
+        padding: 1.5em;
+    }
+
+    .postCard img {
+        height: 250px;
+    }
+
+    .postCard h3 {
+        font-size: 1.5rem;
+    }
+
+    .actions i {
+        font-size: 1.3rem;
+    }
+}

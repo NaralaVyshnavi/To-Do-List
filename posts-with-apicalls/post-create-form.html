@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+    <div id="createPostContainer">
+    <button id="createPostBtn">Create New Post +</button>
+    </div>
+    <div id="formBox">
+
+        <form id="form">
+            <label for="title">Enter Title</label>
+            <br>
+            <input type="text" id="title" name="title" placeholder="Enter title" required>
+            <br>
+            <label for="description">Type description</label>
+            <br>
+            <textarea type="text" id="description" name="description" placeholder="Enter description" required></textarea>
+            <br>
+            <label for="thumbnail">Upload photo</label>
+            <br>
+            <input type="text" id="thumbnail" name="thumbnail" placeholder="Paste the url" required>
+            <br>
+            <button  type="submit" id="createPostbtn">Create Post</button>
+        </form>
+    </div>
+
+    <!-- Centered Image Box -->
+    <div id="imageModal">
+        <div class="modalContent">
+            <span id="modalClose">&times;</span>
+            <img id="modalImg" src="" alt="Post Image">
+            <p id="postContent"></p>
+        </div>
+    </div>
+
+
+        <!-- Share Modal -->
+    <div id="shareModal">
+        <div class="modalContent">
+            <span id="shareModalClose">&times;</span>
+            <h4>Share this Post</h4>
+            <input type="text" id="shareLink" readonly>
+            <div class="shareOptions">
+                <button id="copyLinkBtn">Copy Link</button>
+                <a href="" target="_blank" class="whatsappBtn"><i class="bi bi-whatsapp"></i></a>
+                <a href="" target="_blank" class="facebookBtn"><i class="bi bi-facebook"></i></a>
+                <a href="" target="_blank" class="twitterBtn"><i class="bi bi-twitter"></i></a>
+            </div>
+        </div>
+    </div>
+    <div id="posts">
+
+    </div>
+    <script>
+        const formBox=document.getElementById("formBox");
+        document.getElementById("createPostBtn").addEventListener("click",function(){
+                if(formBox.style.display=="none"){
+                    formBox.style.display="block";
+                    document.getElementById("createPostBtn").innerText="Go Back";
+                }
+                else{
+                    formBox.style.display="none";
+                    document.getElementById("createPostBtn").innerText="Create New Post +";
+                }
+        })
+
+        document.getElementById("form").addEventListener("submit",function(event){
+            event.preventDefault();
+            createPost();
+        })
+
+        getPosts();
+
+
+        function createPost(){
+            const title=document.getElementById("title").value;
+            const description=document.getElementById("description").value;
+            const thumbnail=document.getElementById("thumbnail").value;
+
+            fetch("http://localhost:3000/posts",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    title:title,
+                    description:description,
+                    thumbnail:thumbnail,
+                    likes:0,
+                    shares:0,
+                    comments:[]
+                })
+            })
+            .then(()=>{
+
+                alert("post Created")
+                getPosts();
+                document.getElementById("posts").scrollIntoView({
+                    behavior: "smooth"
+                });
+            }
+            )
+        }
+
+        function getPosts(){
+            fetch("http://localhost:3000/posts")
+            .then(res=>res.json())
+            .then(data=>{
+                console.log(data);
+                genPostsUI(data);
+            })
+        }
+     
+
+        function genPostsUI(posts){
+             var postsContainer=document.getElementById("posts");
+             postsContainer.innerHTML="";
+             posts.forEach((post)=>{
+                var postCard=document.createElement("div");
+                postCard.classList.add("postCard");
+                  postCard.innerHTML=`
+                        <h3>${post.title}</h3>
+                        <div class="trashBox"><i class="bi bi-trash3 trashIcon"></i></div>
+                        <div class="imgContainer">
+
+                            <img src="${post.thumbnail}" class="img">
+                           <i class="bi bi-arrows-angle-expand maximizeIcon "></i>
+                        </div>
+                        <p class="description">${post.description.slice(0,50)}</p>  
+                        <div class="actions">
+    
+                            <i class="bi bi-heart-fill  likeIcon" role='button'></i>
+                            <p data-id="${post.id}" class="likeCounter">${post.likes}</p>
+    
+                            <i class="bi bi-chat commentIcon" role='button'></i>
+                            <p  data-id="${post.id}" class="commentsCounter">${post.comments.length}</p>
+    
+                            <i class="bi bi-send sendIcon" role='button'></i>
+                            <p data-id="${post.id}" class="sharesCounter">${post.shares}</p>
+    
+                        </div> 
+
+
+                        <div class="commentSection" > 
+                            <div class="commentList">
+                                ${post.comments.map(commentList=>`<p class="commentItem">${commentList.comment}`).join('')}
+                            </div>
+                        </div>
+
+
+                     `;
+
+                    postCard.addEventListener("click",function(){
+                        gotoPostDetailsPage(post.id);
+                    })
+
+                    postCard.querySelector(".trashIcon").addEventListener("click",function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        deletePost(post.id);
+
+                    })
+
+                    postCard.querySelector(".likeIcon").addEventListener("click",function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        updatePostLikes(post.id,post.likes)
+                    })
+
+                    postCard.querySelector(".commentIcon").addEventListener("click",function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        updatePostComments(post.id,post.comments)
+                    })
+
+                    postCard.querySelector(".sendIcon").addEventListener("click",function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        showShareModal(post.id);
+                    })
+                postsContainer.prepend(postCard);
+                showImageModel()
+             });
+           
+
+        }
+
+
+
+                const imageModal=document.getElementById("imageModal");
+                const modalImg=document.getElementById("modalImg");
+                const postContent=document.getElementById("postContent");
+                const modalClose=document.getElementById("modalClose");
+                function showImageModel(){
+                    document.querySelectorAll(".maximizeIcon").forEach(icon=>{
+                        icon.addEventListener("click",function(event){
+                            event.stopPropagation();
+                            const img=icon.parentElement.querySelector("img");
+                            modalImg.src=img.src;
+                            const description=icon.closest(".postCard").querySelector(".description").innerText;
+                            postContent.innerText=description;
+
+
+                            imageModal.style.display="flex";
+                        })
+                    })
+                }
+
+                modalImg.addEventListener("click",function(event){
+                    event.stopPropagation();
+                })
+
+                postContent.addEventListener("click",function(ev){
+                    ev.stopPropagation();
+                })
+
+                modalClose.addEventListener("click",function(){
+                    imageModal.style.display="none";
+                })
+
+                imageModal.addEventListener("click",function(){
+                    imageModal.style.display="none";
+                })
+
+
+
+
+                const shareModal=document.getElementById("shareModal");
+                const shareModalClose=document.getElementById("shareModalClose");
+                const shareLink=document.getElementById("shareLink");
+                const copyLinkBtn=document.getElementById("copyLinkBtn");
+
+                function showShareModal(id){
+                    var link=`${window.location.origin}/postDetailsPage.html?id=${id}`;
+                    console.log(link);
+                    shareLink.value=link;
+                    const whatsappBtn=document.querySelector(".whatsappBtn");
+                    whatsappBtn.href=`https://wa.me/?text=${encodeURIComponent(link)}`;
+
+                    const facebookBtn=document.querySelector(".facebookBtn");
+                    facebookBtn.href=`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+
+                    const twitterBtn=document.querySelector(".twitterBtn");
+                    twitterBtn.href=`https://twitter.com/intent/tweet?url=${encodeURIComponent(link)}`;
+
+
+                    shareModal.style.display="flex";
+
+                    whatsappBtn.onclick=facebookBtn.onclick=twitterBtn.onclick=copyLinkBtn.onclick=null;
+                    
+                    whatsappBtn.onclick=facebookBtn.onclick=twitterBtn.onclick=copyLinkBtn.onclick=function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        window.open(this.href,"_blank");
+
+                        updatePostShares(id,parseInt(document.querySelector(`.sharesCounter[data-id='${id}']`).innerText));
+                        shareModal.style.display="none";
+                    
+                    };
+
+
+                    copyLinkBtn.onclick=function(){
+                        shareLink.select();
+                        shareLink.setSelectionRange(0,99999);
+                        document.execCommand("copy");
+                        updatePostShares(id,parseInt(document.querySelector(`.sharesCounter[data-id='${id}']`).innerText));
+                        alert("Link Copied");
+                        shareModal.style.display="none";
+                    }
+                }
+
+
+
+                shareModalClose.addEventListener("click",function(){
+                    shareModal.style.display="none";
+                })
+
+                shareModal.addEventListener("click",function(ev){
+                    if(ev.target===shareModal){
+                        shareModal.style.display="none";
+                    }
+                })
+
+        function updatePostShares(id,postShares){
+            fetch(`http://localhost:3000/posts/${id}`,{
+                method:"PATCH",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    shares:postShares+1
+                })
+            })
+            .then(res=>res.json())
+            .then(data=>{
+                const sharesCounter=document.querySelector(`.sharesCounter[data-id='${id}']`);
+                sharesCounter.innerText=data.shares;
+            })
+        }
+
+
+        function gotoPostDetailsPage(id){
+            window.location.href=`postDetailsPage.html?id=${id}`;
+        }
+
+        function deletePost(id){
+                if(confirm("Are you sure?")){
+                    fetch(`http://localhost:3000/posts/${id}`,{
+                        method:"DELETE",
+                        headers:{"Content-Type":"application/json"},
+                    })
+                    .then(()=>{
+                        alert("Post deleted Successfully");
+                        getPosts();
+                    })
+                }
+            }
+
+
+        function updatePostLikes(id,postLikes){
+            fetch(`http://localhost:3000/posts/${id}`,{
+                method:"PATCH",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    likes:postLikes+1
+                })
+            })
+            .then(res=>res.json())
+            .then(data=>{
+                const likeCounter=document.querySelector(`.likeCounter[data-id='${id}']`);
+                if(likeCounter){
+                    likeCounter.innerText=data.likes;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
